@@ -8,7 +8,10 @@ const MonkeyObjectType = {
     STRING:'STRING',
     BUILTIN:'BULITIN',
     ARRAY:'ARRAY',
-    HASH:'HASH'
+    HASH:'HASH',
+    COMPILED_FUNCTION_OBJ:'COMPILED_FUNCTION_OBJ',
+    CLOSURE_OBJ:'CLOSURE_OBJ',
+
 }
 
 class MonkeyInteger{
@@ -187,4 +190,34 @@ class MonkeyHash{
         return out;
     }
 }
-export {MonkeyHash,MonkeyArray,MonkeyBuiltin,MonkeyString,MonkeyFunction,MonkeyEnvironment,MonkeyError,MonkeyInteger,MonkeyBoolean,MonkeyNull,MonkeyObjectType,MonkeyReturnValue}
+
+//表示函数：保存从函数字面量编译获得的code.Instructions
+class CompiledFunction{
+    constructor(instructions,numLocals,numParameters) {
+        this.instructions = instructions;
+        this.numLocals = numLocals;
+        this.numParameters = numParameters;
+    }
+    typr(){
+        return MonkeyObjectType.COMPILED_FUNCTION_OBJ
+    }
+    inspect(){
+        return `CompiledFunction[${this.instructions.toString()}]`
+    }
+}
+
+//闭包类
+class Closure{
+    constructor(fn,free) {
+        this.fn = fn;
+        this.free = free;
+    }
+    type(){
+        return MonkeyObjectType.CLOSURE_OBJ
+    }
+    inspect(){
+        return `Closure[${JSON.stringify(this)}]`
+    }
+}
+
+export {Closure,CompiledFunction,MonkeyHash,MonkeyArray,MonkeyBuiltin,MonkeyString,MonkeyFunction,MonkeyEnvironment,MonkeyError,MonkeyInteger,MonkeyBoolean,MonkeyNull,MonkeyObjectType,MonkeyReturnValue}

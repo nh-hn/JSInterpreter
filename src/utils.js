@@ -1,7 +1,7 @@
 import {Lexer} from "../src/lexer.js";
 import {Parser} from "../src/parser.js";
 import {Identifier, LetStatement, IntegerLiteral, InfixExpression,BooleanLiteral} from "../src/ast.js";
-import {MonkeyInteger,MonkeyBoolean,MonkeyNull} from "../src/object.js";
+import {MonkeyInteger, MonkeyBoolean, MonkeyNull, MonkeyString, MonkeyArray,MonkeyHash} from "../src/object.js";
 
 const printExpressionTree = (testCase) => {
     const lexer = new Lexer(testCase.input);
@@ -178,6 +178,18 @@ const testIntegerObject = (obj,expected) => {
     }
     return true
 }
+//检测字符串
+const testStringObject = (obj,expected) => {
+    if(!(obj instanceof MonkeyString)){
+        throw new Error(`obj is not String, got=${obj.constructor.name} (${
+            JSON.stringify(obj)
+        })`)
+    }
+    if(obj.value !== expected){
+        throw new Error(`object has wong value,got=${obj.value},want=${expected}`)
+    }
+    return null;
+}
 //检测null类型
 const testNullObject = (obj) => {
     if(!(obj instanceof MonkeyNull)){
@@ -185,7 +197,59 @@ const testNullObject = (obj) => {
     }
     return true
 }
+//检查数组
+const testArrayObj = (obj,expected) => {
+    if(!(obj instanceof MonkeyArray)){
+        console.error('Object is not array')
+        return
+    }
+    if(obj.elements.length !== expected.length){
+        console.error('Wrong number of elements')
+        return;
+    }
+    for (let i = 0; i < expected.length; i++) {
+        testIntegerObject(obj?.elements?.[i],expected[i])
 
+    }
+
+
+}
+//检测二hash
+function testHashObject(actual, expected) {
+    if (!(actual instanceof MonkeyHash)) {
+        console.error(
+            `object is not Hash. got ${actual?.constructor?.name} (${JSON.stringify(
+                actual
+            )})`
+        )
+        return
+    }
+
+    if (Object.keys(actual?.pairs).length !== Object.keys(expected).length) {
+        console.error(
+            `hash has wrong number of Pairs. want= ${
+                Object.keys(expected).length
+            }, got= ${Object.keys(actual.pairs).length}`
+        )
+        return
+    }
+
+    for (const expectedKey in expected) {
+        const pair = actual.pairs[expectedKey]
+        if (!pair) {
+            console.error(`no pair for given key in Pairs`)
+            continue
+        }
+
+        testIntegerObject(pair, expected[expectedKey])
+    }
+}
+//解析成AST节点
+function parse(input) {
+    const lexer = new Lexer(input)
+    const parser = new Parser(lexer)
+    return parser.parseProgram()
+}
 
 export {
     printExpressionTree,
@@ -198,5 +262,9 @@ export {
     testBooleanLiteral,
     testBooleanObject,
     testIntegerObject,
-    testNullObject
+    testNullObject,
+    testStringObject,
+    testArrayObj,
+    testHashObject,
+    parse
 }

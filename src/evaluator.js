@@ -1,7 +1,25 @@
 import {ArrayLiteral, BlockStatement, BooleanLiteral, CallExpression, ExpressionStatement, FunctionLiteral, HashLiteral, Identifier, IfExpression, IndexExpression, InfixExpression, IntegerLiteral, LetStatement, PrefixExpression, Program, ReturnStatement, StringLiteral} from "./ast.js";
 import {MonkeyBoolean, MonkeyInteger, MonkeyNull, MonkeyReturnValue, MonkeyObjectType, MonkeyError, MonkeyEnvironment, MonkeyFunction, MonkeyString, MonkeyBuiltin, MonkeyArray, MonkeyHash} from "./object.js";
 import {Token, TokenType} from "./token.js";
-import {builtins} from "./builtins.js"
+import {getBuiltinByName} from "./builtins.js"
+
+
+
+
+const builtins = {
+    len: getBuiltinByName('len'),
+    first: getBuiltinByName('first'),
+    last: getBuiltinByName('last'),
+    rest: getBuiltinByName('rest'),
+    push: getBuiltinByName('push'),
+    puts: getBuiltinByName('puts'),
+}
+
+
+
+
+
+
 //为了节省内存空间，因为每次都是true或false没必要一直new
 const singleTrue = new MonkeyBoolean(true);
 const singleFalse = new MonkeyBoolean(false);
@@ -274,7 +292,7 @@ function evalHashLiteral(node,env){
     return new MonkeyHash(pairs)
 }
 
-function evalMonkey(node,env){
+function evalMonkey(node,env = new MonkeyEnvironment()){
     switch (true){
         case node instanceof Program:
             return evalProgram(node.statements,env)
